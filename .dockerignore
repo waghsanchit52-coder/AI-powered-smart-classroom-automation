@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+logs
+*.log
+.env
+desktop.ini
+config/alerts.json
+config/energy_usage.json
+config/usage_patterns.json
+config/settings.json
+config/zones.json

@@ -1,0 +1,27 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime logs & OS artifacts
+logs/
+*.log
+desktop.ini
+.DS_Store
+Thumbs.db
+.env
+
+# Runtime user state & local IP settings (keep settings.example.json)
+config/*.json
+!config/settings.example.json
+
+# Model weights (auto-downloaded by ultralytics on first run if omitted)
+*.pt

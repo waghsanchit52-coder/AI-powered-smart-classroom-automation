@@ -1,0 +1,11 @@
+opencv-python
+torch
+torchvision
+ultralytics
+timm
+pyserial
+flask
+waitress>=3.0.0
+lap
+psutil
+pytest

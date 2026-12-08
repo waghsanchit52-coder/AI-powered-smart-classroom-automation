@@ -1,0 +1,14 @@
+services:
+  smart-classroom:
+    build: .
+    container_name: smart-classroom-2
+    ports:
+      - "5000:5000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=5000
+      - WAITRESS_THREADS=24
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    restart: unless-stopped
