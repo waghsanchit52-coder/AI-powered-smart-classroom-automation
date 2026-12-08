@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Classroom 2.0 — Intelligent Automation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SC 2.0</div>
+      <div>
+        <h1>Smart Classroom 2.0 <span class="edition-tag">Final Integrated Edition</span></h1>
+        <p class="subtitle">AI Occupancy Tracking • Polygon Zones • 4-Light Automation • Predictive Insights • Alerts • ESP32 HAL</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="pill-camera">Camera: --</span>
+      <span class="pill" id="pill-detector">AI: --</span>
+      <span class="pill" id="pill-device">Compute: CPU</span>
+      <span class="pill" id="pill-fps">FPS: --</span>
+      <span class="pill" id="pill-alerts">Alerts: 0</span>
+      <span class="pill" id="pill-relay">Relay: VIRTUAL_RELAY_SIM</span>
+      <span class="pill pill-mode" id="pill-mode">Mode: AUTO</span>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="Dashboard sections">
+    <button class="tab-btn active" data-tab="overview">Overview &amp; Controls</button>
+    <button class="tab-btn" data-tab="presentation">Presentation Mode</button>
+    <button class="tab-btn" data-tab="insights">Smart Insights</button>
+    <button class="tab-btn" data-tab="alerts">Security &amp; Alerts</button>
+    <button class="tab-btn" data-tab="hardware">Hardware Diagnostics</button>
+    <button class="tab-btn" data-tab="calibration">Zone Calibration</button>
+    <button class="tab-btn" data-tab="analytics">Energy Estimates</button>
+    <button class="tab-btn" data-tab="settings">Camera &amp; Settings</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW & CONTROLS -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Front Left (F1)</span>
+          <strong class="kpi-value accent-cyan" id="kpi-fl">0</strong>
+          <span class="kpi-sub" id="kpi-fl-light">Light: OFF</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Front Right (F2)</span>
+          <strong class="kpi-value accent-cyan" id="kpi-fr">0</strong>
+          <span class="kpi-sub" id="kpi-fr-light">Light: OFF</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Back Left (B1)</span>
+          <strong class="kpi-value accent-violet" id="kpi-bl">0</strong>
+          <span class="kpi-sub" id="kpi-bl-light">Light: OFF</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Back Right (B2)</span>
+          <strong class="kpi-value accent-violet" id="kpi-br">0</strong>
+          <span class="kpi-sub" id="kpi-br-light">Light: OFF</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Classroom</span>
+          <strong class="kpi-value accent-emerald" id="kpi-total">0</strong>
+          <span class="kpi-sub" id="kpi-unassigned">Unassigned: 0</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Detector Throughput</span>
+          <strong class="kpi-value" id="kpi-fps">0.0 FPS</strong>
+          <span class="kpi-sub" id="kpi-latency">Inference: 0.0 ms</span>
+        </div>
+      </div>
+
+      <div class="main-split">
+        <!-- LIVE CAMERA -->
+        <div class="card video-card">
+          <div class="card-header">
+            <h2>Live AI Monitoring Feed</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-outline" id="btn-toggle-overlays">Overlays: ON</button>
+              <button class="btn btn-sm btn-outline" id="btn-testing-mode">Hardware-Free Test Scenario: OFF</button>
+              <span class="badge" id="camera-url-badge">Connecting...</span>
+            </div>
+          </div>
+          <div class="btn-row" id="camera-quick-bar" style="margin-bottom:8px;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="muted" style="font-size:0.76rem;font-weight:600;">Camera:</span>
+            <button type="button" class="chip-btn" id="cam-btn-phone">Phone Camera</button>
+            <button type="button" class="chip-btn" id="cam-btn-laptop">Laptop Camera</button>
+            <input type="text" id="cam-quick-ip" placeholder="Phone IP (e.g. 192.168.1.50)" style="width:155px;padding:4px 8px;font-size:0.78rem;" />
+            <input type="number" id="cam-quick-port" placeholder="8080" min="1" max="65535" style="width:72px;padding:4px 8px;font-size:0.78rem;" />
+            <button type="button" class="btn btn-sm btn-primary" id="cam-btn-apply-phone">Connect Phone</button>
+          </div>
+          <div class="btn-row hw-cases-bar" id="testing-cases-bar" style="margin-bottom:10px;align-items:center;">
+            <span class="muted" style="font-size:0.75rem;font-weight:600;">Test Case:</span>
+            <button type="button" class="chip-btn hw-case-btn" data-case="quadrant_loop">Auto Loop</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="empty">Empty</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="front_left">Front Left</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="front_right">Front Right</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="back_left">Back Left</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="back_right">Back Right</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="all">All 4</button>
+          </div>
+          <div class="video-frame-wrap">
+            <img id="live-feed" src="/video_feed" alt="Live Classroom Feed" />
+          </div>
+          <div class="tracks-strip" style="margin-top:10px;">
+            <div class="btn-row" id="cam-perf-strip" style="gap:10px;font-size:0.78rem;color:var(--muted);">
+              <span id="perf-cap-fps">Cap FPS: 0.0</span>
+              <span id="perf-proc-fps">Proc FPS: 0.0</span>
+              <span id="perf-frame-age">Age: 0.0 ms</span>
+              <span id="perf-dropped">Dropped: 0</span>
+              <span id="perf-read-ms">Read: 0.0 ms</span>
+              <span id="perf-det-ms">Detect: 0.0 ms</span>
+              <span id="perf-e2e-ms">SW Latency: 0.0 ms</span>
+            </div>
+          </div>
+          <div class="tracks-strip">
+            <h3>Active Tracked Occupants</h3>
+            <div id="tracks-list" class="tracks-chips">
+              <span class="muted">No confirmed occupants in frame.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOUR-LIGHT AUTOMATION -->
+        <div class="card lights-card">
+          <div class="card-header">
+            <h2>Four-Light Automation</h2>
+            <div class="mode-switch">
+              <button class="btn btn-sm" id="btn-mode-auto">AUTO</button>
+              <button class="btn btn-sm" id="btn-mode-manual">MANUAL</button>
+            </div>
+          </div>
+
+          <div class="master-bar">
+            <button class="btn btn-success" id="btn-master-on">Master ON</button>
+            <button class="btn btn-danger" id="btn-master-off">Master OFF</button>
+          </div>
+
+          <div class="btn-row" id="delay-control-bar" style="margin-bottom:10px;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span class="muted" style="font-size:0.76rem;font-weight:600;">Delay:</span>
+            <button type="button" class="chip-btn delay-preset-btn" data-on="0" data-off="0" data-samples="1" data-confirm="1">Instant (0s)</button>
+            <button type="button" class="chip-btn delay-preset-btn" data-on="0.2" data-off="1" data-samples="1" data-confirm="1">Fast (0.2s/1s)</button>
+            <button type="button" class="chip-btn delay-preset-btn" data-on="0.5" data-off="3" data-samples="2" data-confirm="2">Stable (0.5s/3s)</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;">ON
+              <input type="number" id="delay-on-input" step="0.1" min="0" max="60" style="width:54px;padding:3px 6px;font-size:0.76rem;" />s
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;">OFF
+              <input type="number" id="delay-off-input" step="0.5" min="0" max="300" style="width:54px;padding:3px 6px;font-size:0.76rem;" />s
+            </label>
+            <button type="button" class="btn btn-sm btn-outline" id="btn-apply-delay">Set Delay</button>
+          </div>
+
+          <div class="group-bar">
+            <div class="group-box">
+              <span>Front Group</span>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-outline" data-group="front" data-state="true">Front ON</button>
+                <button class="btn btn-sm btn-outline" data-group="front" data-state="false">Front OFF</button>
+              </div>
+            </div>
+            <div class="group-box">
+              <span>Back Group</span>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-outline" data-group="back" data-state="true">Back ON</button>
+                <button class="btn btn-sm btn-outline" data-group="back" data-state="false">Back OFF</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lights-grid" id="lights-grid">
+            <div class="light-tile" data-light="front_1">
+              <div class="bulb-icon"></div>
+              <div class="light-meta">
+                <strong>Front Left Light</strong>
+                <span class="light-state">OFF</span>
+              </div>
+              <button class="btn btn-sm toggle-btn" data-light="front_1">Toggle</button>
+            </div>
+            <div class="light-tile" data-light="front_2">
+              <div class="bulb-icon"></div>
+              <div class="light-meta">
+                <strong>Front Right Light</strong>
+                <span class="light-state">OFF</span>
+              </div>
+              <button class="btn btn-sm toggle-btn" data-light="front_2">Toggle</button>
+            </div>
+            <div class="light-tile" data-light="back_1">
+              <div class="bulb-icon"></div>
+              <div class="light-meta">
+                <strong>Back Left Light</strong>
+                <span class="light-state">OFF</span>
+              </div>
+              <button class="btn btn-sm toggle-btn" data-light="back_1">Toggle</button>
+            </div>
+            <div class="light-tile" data-light="back_2">
+              <div class="bulb-icon"></div>
+              <div class="light-meta">
+                <strong>Back Right Light</strong>
+                <span class="light-state">OFF</span>
+              </div>
+              <button class="btn btn-sm toggle-btn" data-light="back_2">Toggle</button>
+            </div>
+          </div>
+
+          <!-- VIRTUAL CLASSROOM WINDOW -->
+          <div class="vc-panel" id="virtual-classroom">
+            <div class="vc-header">
+              <strong>Virtual Classroom Window</strong>
+              <span class="badge" id="vc-summary">0/4 Bulbs ON • 0 People</span>
+            </div>
+
+            <div class="vc-scene-wrap">
+              <svg class="vc-scene-svg" viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2x2 Virtual Classroom Lighting View">
+                <defs>
+                  <linearGradient id="vcWallGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e9dfd0"/>
+                    <stop offset="100%" stop-color="#d8c8b0"/>
+                  </linearGradient>
+                  <linearGradient id="vcCeilingGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f1ebe3"/>
+                    <stop offset="100%" stop-color="#ded6cb"/>
+                  </linearGradient>
+                  <linearGradient id="vcFloorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#d6c8b6"/>
+                    <stop offset="100%" stop-color="#b5a38e"/>
+                  </linearGradient>
+                  <linearGradient id="vcWindowSky" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#bae6fd"/>
+                    <stop offset="55%" stop-color="#86efac"/>
+                    <stop offset="100%" stop-color="#4ade80"/>
+                  </linearGradient>
+                  <radialGradient id="vcQuadGlowWarm" cx="50%" cy="22%" r="65%">
+                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+                    <stop offset="35%" stop-color="#facc15" stop-opacity="0.52"/>
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="vcQuadGlowCool" cx="50%" cy="48%" r="65%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+                    <stop offset="35%" stop-color="#e0f2fe" stop-opacity="0.60"/>
+                    <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Classroom Architecture -->
+                <polygon points="0,0 960,0 790,145 170,145" fill="url(#vcCeilingGrad)"/>
+                <polygon points="0,0 170,145 170,350 0,440" fill="#d5c6b0"/>
+                <rect x="170" y="145" width="620" height="205" fill="url(#vcWallGrad)"/>
+                <polygon points="790,145 960,0 960,440 790,350" fill="#d3c2ab"/>
+                <polygon points="170,350 790,350 960,440 960,520 0,520 0,440" fill="url(#vcFloorGrad)"/>
+
+                <!-- Ceiling Tiles -->
+                <g stroke="#bfb5a6" stroke-width="1" opacity="0.7">
+                  <line x1="0" y1="36" x2="960" y2="36"/>
+                  <line x1="42" y1="72" x2="918" y2="72"/>
+                  <line x1="86" y1="108" x2="874" y2="108"/>
+                  <line x1="160" y1="0" x2="240" y2="145"/>
+                  <line x1="320" y1="0" x2="360" y2="145"/>
+                  <line x1="480" y1="0" x2="480" y2="145"/>
+                  <line x1="640" y1="0" x2="600" y2="145"/>
+                  <line x1="800" y1="0" x2="720" y2="145"/>
+                </g>
+
+                <!-- Left Window -->
+                <polygon points="8,48 112,118 112,322 8,324" fill="url(#vcWindowSky)" stroke="#1e293b" stroke-width="5"/>
+                <line x1="58" y1="82" x2="58" y2="323" stroke="#1e293b" stroke-width="4"/>
+                <line x1="8" y1="186" x2="112" y2="216" stroke="#1e293b" stroke-width="3.5"/>
+
+                <!-- Potted Plant Left -->
+                <g transform="translate(132,235)">
+                  <rect x="14" y="80" width="22" height="26" rx="2" fill="#e2e8f0" stroke="#94a3b8"/>
+                  <ellipse cx="25" cy="56" rx="20" ry="26" fill="#2f6f39"/>
+                  <ellipse cx="14" cy="48" rx="12" ry="20" fill="#3f8f4b"/>
+                  <ellipse cx="36" cy="48" rx="12" ry="20" fill="#23572b"/>
+                </g>
+
+                <!-- Right Wooden Door & Bookshelf -->
+                <polygon points="866,184 944,174 944,412 866,374" fill="#9c6134" stroke="#5c3518" stroke-width="3"/>
+                <polygon points="886,198 914,194 914,264 886,266" fill="#e2e8f0" stroke="#7c4b25" stroke-width="2"/>
+                <circle cx="876" cy="296" r="3.5" fill="#cbd5e1"/>
+                <rect x="778" y="274" width="60" height="84" fill="#b48354" stroke="#6b4b30" stroke-width="2"/>
+                <line x1="778" y1="302" x2="838" y2="302" stroke="#6b4b30" stroke-width="2"/>
+                <line x1="778" y1="330" x2="838" y2="330" stroke="#6b4b30" stroke-width="2"/>
+                <rect x="784" y="280" width="7" height="22" fill="#2563eb"/>
+                <rect x="793" y="283" width="7" height="19" fill="#16a34a"/>
+                <rect x="802" y="279" width="8" height="23" fill="#dc2626"/>
+                <rect x="813" y="282" width="7" height="20" fill="#f59e0b"/>
+                <ellipse cx="808" cy="264" rx="16" ry="10" fill="#3f8f4b"/>
+
+                <!-- Whiteboard + Ceiling Projector -->
+                <rect x="330" y="220" width="308" height="100" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+                <rect x="464" y="130" width="32" height="18" rx="3" fill="#1e293b"/>
+                <circle cx="480" cy="142" r="5" fill="#94a3b8"/>
+                <line x1="480" y1="114" x2="480" y2="130" stroke="#334155" stroke-width="4"/>
+
+                <!-- Desks & Blue Chairs (Left & Right Columns, Center Aisle) -->
+                <g>
+                  <!-- Back Row Desks -->
+                  <rect x="132" y="346" width="290" height="12" rx="2" fill="#d4a373" stroke="#7c5836" stroke-width="1.5"/>
+                  <rect x="538" y="346" width="290" height="12" rx="2" fill="#d4a373" stroke="#7c5836" stroke-width="1.5"/>
+                  <rect x="155" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+                  <rect x="245" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+                  <rect x="335" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+                  <rect x="573" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+                  <rect x="663" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+                  <rect x="753" y="356" width="52" height="24" rx="5" fill="#1e40af"/>
+
+                  <!-- Mid Row Desks -->
+                  <polygon points="40,378 416,374 422,390 28,395" fill="#deb887" stroke="#8b5e34" stroke-width="1.5"/>
+                  <polygon points="544,374 920,378 932,395 538,390" fill="#deb887" stroke="#8b5e34" stroke-width="1.5"/>
+                  <rect x="64" y="392" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="190" y="390" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="314" y="388" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="570" y="388" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="694" y="390" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="820" y="392" width="76" height="34" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+
+                  <!-- Front Row Desks -->
+                  <polygon points="0,428 394,412 400,432 0,452" fill="#e5c190" stroke="#8b5e34" stroke-width="2"/>
+                  <polygon points="566,412 960,428 960,452 560,432" fill="#e5c190" stroke="#8b5e34" stroke-width="2"/>
+                  <rect x="18" y="444" width="110" height="46" rx="8" fill="#1e40af" stroke="#172554" stroke-width="2"/>
+                  <rect x="210" y="438" width="106" height="46" rx="8" fill="#1e40af" stroke="#172554" stroke-width="2"/>
+                  <rect x="644" y="438" width="106" height="46" rx="8" fill="#1e40af" stroke="#172554" stroke-width="2"/>
+                  <rect x="832" y="444" width="110" height="46" rx="8" fill="#1e40af" stroke="#172554" stroke-width="2"/>
+                </g>
+
+                <!-- Quadrant Glow & Dim Overlays (Dynamic ON/OFF Lighting per Quadrant) -->
+                <g class="vc-quad-overlay" id="vc-glow-quad-back_1">
+                  <rect x="0" y="0" width="480" height="172" fill="url(#vcQuadGlowCool)"/>
+                </g>
+                <g class="vc-quad-dim" id="vc-dim-quad-back_1">
+                  <rect x="0" y="0" width="480" height="172" fill="#0b1220" fill-opacity="0.34"/>
+                </g>
+
+                <g class="vc-quad-overlay" id="vc-glow-quad-back_2">
+                  <rect x="480" y="0" width="480" height="172" fill="url(#vcQuadGlowCool)"/>
+                </g>
+                <g class="vc-quad-dim" id="vc-dim-quad-back_2">
+                  <rect x="480" y="0" width="480" height="172" fill="#0b1220" fill-opacity="0.34"/>
+                </g>
+
+                <g class="vc-quad-overlay" id="vc-glow-quad-front_1">
+                  <rect x="0" y="172" width="480" height="348" fill="url(#vcQuadGlowWarm)"/>
+                </g>
+                <g class="vc-quad-dim" id="vc-dim-quad-front_1">
+                  <rect x="0" y="172" width="480" height="348" fill="#0b1220" fill-opacity="0.36"/>
+                </g>
+
+                <g class="vc-quad-overlay" id="vc-glow-quad-front_2">
+                  <rect x="480" y="172" width="480" height="348" fill="url(#vcQuadGlowWarm)"/>
+                </g>
+                <g class="vc-quad-dim" id="vc-dim-quad-front_2">
+                  <rect x="480" y="172" width="480" height="348" fill="#0b1220" fill-opacity="0.36"/>
+                </g>
+
+                <!-- Seated Student Avatars (shown when person detected in that quadrant) -->
+                <g class="vc-scene-person" id="vc-scene-person-back_1">
+                  <rect x="195" y="128" width="130" height="24" rx="12" fill="#9333ea" fill-opacity="0.92"/>
+                  <text x="260" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Person in Back Left</text>
+                </g>
+                <g class="vc-scene-person" id="vc-scene-person-back_2">
+                  <rect x="635" y="128" width="136" height="24" rx="12" fill="#9333ea" fill-opacity="0.92"/>
+                  <text x="703" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Person in Back Right</text>
+                </g>
+                <g class="vc-scene-person" id="vc-scene-person-front_1">
+                  <circle cx="240" cy="366" r="18" fill="#1e293b"/>
+                  <path d="M214,412 C217,384 263,384 266,412 Z" fill="#0f172a"/>
+                  <rect x="172" y="320" width="136" height="24" rx="12" fill="#16a34a" fill-opacity="0.94"/>
+                  <text x="240" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Person in Front Left</text>
+                </g>
+                <g class="vc-scene-person" id="vc-scene-person-front_2">
+                  <circle cx="720" cy="366" r="18" fill="#1e293b"/>
+                  <path d="M694,412 C697,384 743,384 746,412 Z" fill="#0f172a"/>
+                  <rect x="652" y="320" width="140" height="24" rx="12" fill="#16a34a" fill-opacity="0.94"/>
+                  <text x="722" y="336" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Person in Front Right</text>
+                </g>
+
+                <!-- 4 Hanging Bulbs matching reference layout (clickable to toggle) -->
+                <g class="vc-scene-bulb" id="vc-scene-bulb-back_1" data-light="back_1">
+                  <line x1="260" y1="36" x2="260" y2="68" stroke="#1e293b" stroke-width="4"/>
+                  <rect x="253" y="64" width="14" height="12" rx="2" fill="#0f172a"/>
+                  <circle class="vc-orb-glow" cx="260" cy="92" r="32" fill="#e0f2fe" fill-opacity="0.55"/>
+                  <circle class="vc-orb-core" cx="260" cy="92" r="15" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                </g>
+                <g class="vc-scene-bulb" id="vc-scene-bulb-back_2" data-light="back_2">
+                  <line x1="700" y1="36" x2="700" y2="68" stroke="#1e293b" stroke-width="4"/>
+                  <rect x="693" y="64" width="14" height="12" rx="2" fill="#0f172a"/>
+                  <circle class="vc-orb-glow" cx="700" cy="92" r="32" fill="#e0f2fe" fill-opacity="0.55"/>
+                  <circle class="vc-orb-core" cx="700" cy="92" r="15" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                </g>
+                <g class="vc-scene-bulb" id="vc-scene-bulb-front_1" data-light="front_1">
+                  <line x1="260" y1="204" x2="260" y2="220" stroke="#78350f" stroke-width="3"/>
+                  <rect x="254" y="218" width="12" height="9" rx="2" fill="#451a03"/>
+                  <circle class="vc-orb-glow" cx="260" cy="242" r="30" fill="#fde047" fill-opacity="0.62"/>
+                  <circle class="vc-orb-core" cx="260" cy="242" r="13" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                </g>
+                <g class="vc-scene-bulb" id="vc-scene-bulb-front_2" data-light="front_2">
+                  <line x1="700" y1="204" x2="700" y2="220" stroke="#78350f" stroke-width="3"/>
+                  <rect x="694" y="218" width="12" height="9" rx="2" fill="#451a03"/>
+                  <circle class="vc-orb-glow" cx="700" cy="242" r="30" fill="#fde047" fill-opacity="0.62"/>
+                  <circle class="vc-orb-core" cx="700" cy="242" r="13" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                </g>
+
+                <!-- 2x2 Quadrant Borders & Labels (Purple Top = Back, Green Bottom = Front) -->
+                <g pointer-events="none">
+                  <rect x="2" y="2" width="478" height="170" rx="4" fill="none" stroke="#a855f7" stroke-width="3.5"/>
+                  <rect x="480" y="2" width="478" height="170" rx="4" fill="none" stroke="#a855f7" stroke-width="3.5"/>
+                  <rect x="2" y="172" width="478" height="346" rx="4" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+                  <rect x="480" y="172" width="478" height="346" rx="4" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+
+                  <rect x="174" y="16" width="172" height="34" rx="10" fill="#9333ea"/>
+                  <text x="260" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, sans-serif">Back Left (BL)</text>
+
+                  <rect x="612" y="16" width="176" height="34" rx="10" fill="#9333ea"/>
+                  <text x="700" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, sans-serif">Back Right (BR)</text>
+
+                  <rect x="172" y="182" width="176" height="34" rx="10" fill="#16a34a"/>
+                  <text x="260" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, sans-serif">Front Left (FL)</text>
+
+                  <rect x="610" y="182" width="180" height="34" rx="10" fill="#16a34a"/>
+                  <text x="700" y="204" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff" font-family="Segoe UI, sans-serif">Front Right (FR)</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="vc-room vc-compact-strip">
+              <div class="vc-quad-grid" id="vc-zone-front">
+                <div class="vc-quad" id="vc-quad-front_1" data-light="front_1">
+                  <button type="button" class="vc-bulb" data-light="front_1" title="Toggle Front Left Light">
+                    <span class="vc-bulb-orb"></span>
+                    <span class="vc-bulb-name">Front Left Light</span>
+                    <span class="vc-bulb-tag">OFF</span>
+                  </button>
+                  <div class="vc-occupants" id="vc-occ-front_1"><span class="vc-empty">Empty</span></div>
+                </div>
+                <div class="vc-quad" id="vc-quad-front_2" data-light="front_2">
+                  <button type="button" class="vc-bulb" data-light="front_2" title="Toggle Front Right Light">
+                    <span class="vc-bulb-orb"></span>
+                    <span class="vc-bulb-name">Front Right Light</span>
+                    <span class="vc-bulb-tag">OFF</span>
+                  </button>
+                  <div class="vc-occupants" id="vc-occ-front_2"><span class="vc-empty">Empty</span></div>
+                </div>
+              </div>
+              <div class="vc-quad-grid" id="vc-zone-back">
+                <div class="vc-quad" id="vc-quad-back_1" data-light="back_1">
+                  <button type="button" class="vc-bulb" data-light="back_1" title="Toggle Back Left Light">
+                    <span class="vc-bulb-orb"></span>
+                    <span class="vc-bulb-name">Back Left Light</span>
+                    <span class="vc-bulb-tag">OFF</span>
+                  </button>
+                  <div class="vc-occupants" id="vc-occ-back_1"><span class="vc-empty">Empty</span></div>
+                </div>
+                <div class="vc-quad" id="vc-quad-back_2" data-light="back_2">
+                  <button type="button" class="vc-bulb" data-light="back_2" title="Toggle Back Right Light">
+                    <span class="vc-bulb-orb"></span>
+                    <span class="vc-bulb-name">Back Right Light</span>
+                    <span class="vc-bulb-tag">OFF</span>
+                  </button>
+                  <div class="vc-occupants" id="vc-occ-back_2"><span class="vc-empty">Empty</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relay-footer">
+            <span id="relay-driver-info">Driver: VIRTUAL_RELAY_SIM (No hardware required)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card events-card">
+        <div class="card-header">
+          <h2>Detection &amp; Automation Event History</h2>
+          <span class="muted" id="event-count">0 events</span>
+        </div>
+        <div class="events-list" id="events-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1A: LIVE PRESENTATION & WALKTHROUGH MODE -->
+    <section class="tab-panel" id="tab-presentation">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Live Classroom Presentation Mode (Hardware-Free 5-Stage Walkthrough)</h2>
+            <p class="hint" style="margin: 2px 0 0;">
+              Repeatable software demonstration integrating YOLOv8+ByteTrack, Zones, 4 Virtual Lights, Predictive Insights, Alerts &amp; Energy Analytics.
+            </p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-success" id="pres-start">Start</button>
+            <button class="btn btn-sm btn-outline" id="pres-pause">Pause</button>
+            <button class="btn btn-sm btn-outline" id="pres-resume">Resume</button>
+            <button class="btn btn-sm btn-outline" id="pres-reset">Reset</button>
+            <button class="btn btn-sm btn-danger" id="pres-stop">Stop</button>
+          </div>
+        </div>
+
+        <div class="stage-narrator">
+          <div class="stage-narrator-top">
+            <strong id="pres-stage-title">Stage 1/5: Empty Classroom</strong>
+            <span class="pill" id="pres-status-pill">Idle</span>
+          </div>
+          <p id="pres-stage-explanation" style="margin: 6px 0 10px;">
+            Click Start to launch the repeatable 5-stage classroom walkthrough in VIRTUAL_RELAY_SIM mode.
+          </p>
+          <div class="progress-track">
+            <div class="progress-fill" id="pres-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button class="chip-btn pres-stage-btn" data-stage="1">1. Empty</button>
+            <button class="chip-btn pres-stage-btn" data-stage="2">2. Front Entry</button>
+            <button class="chip-btn pres-stage-btn" data-stage="3">3. Front → Back</button>
+            <button class="chip-btn pres-stage-btn" data-stage="4">4. Both Zones</button>
+            <button class="chip-btn pres-stage-btn" data-stage="5">5. Vacated</button>
+          </div>
+          <div class="btn-row" style="margin-top: 8px; align-items: center;">
+            <span class="muted" style="font-size:0.75rem;">Quadrant Cases:</span>
+            <button type="button" class="chip-btn hw-case-btn" data-case="front_left">Front Left</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="front_right">Front Right</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="back_left">Back Left</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="back_right">Back Right</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="all">All 4</button>
+            <button type="button" class="chip-btn hw-case-btn" data-case="empty">Empty</button>
+          </div>
+        </div>
+
+        <div class="main-split" style="margin-top: 16px;">
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Walkthrough Vision Feed</h2>
+              <span class="badge" id="pres-occ-badge">Front: 0 • Back: 0 • Total: 0</span>
+            </div>
+            <div class="video-frame-wrap">
+              <img id="pres-live-feed" src="/video_feed" alt="Presentation Classroom Feed" />
+            </div>
+          </div>
+
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Integrated Module Telemetry</h2>
+              <span class="badge" id="pres-mode-badge">AUTO • VIRTUAL_RELAY_SIM</span>
+            </div>
+            <div class="lights-grid" id="pres-lights-grid" style="margin-bottom: 12px;">
+              <div class="light-tile" data-pres-light="front_1"><div class="bulb-icon"></div><div class="light-meta"><strong>Front Left Light</strong><span class="light-state">OFF</span></div></div>
+              <div class="light-tile" data-pres-light="front_2"><div class="bulb-icon"></div><div class="light-meta"><strong>Front Right Light</strong><span class="light-state">OFF</span></div></div>
+              <div class="light-tile" data-pres-light="back_1"><div class="bulb-icon"></div><div class="light-meta"><strong>Back Left Light</strong><span class="light-state">OFF</span></div></div>
+              <div class="light-tile" data-pres-light="back_2"><div class="bulb-icon"></div><div class="light-meta"><strong>Back Right Light</strong><span class="light-state">OFF</span></div></div>
+            </div>
+
+            <div class="mode-compare" style="margin-bottom: 12px;">
+              <div class="compare-row"><span>Energy Estimate (Today)</span><strong id="pres-energy">0.0000 kWh</strong></div>
+              <div class="compare-row"><span>Dominant Zone / Peak</span><strong id="pres-insights">—</strong></div>
+              <div class="compare-row"><span>Security Alerts / Health</span><strong id="pres-alerts">0 Open • Healthy</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: SMART INSIGHTS & PREDICTIVE AUTOMATION -->
+    <section class="tab-panel" id="tab-insights">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Smart Insights &amp; Predictive Automation</h2>
+            <p class="hint" id="insights-methodology" style="margin: 2px 0 0;">
+              Historical observations are recorded locally; predictions are frequency/duration estimates from software simulation only.
+            </p>
+          </div>
+          <span class="badge badge-warn" id="insights-mode-badge">ESTIMATED — SOFTWARE HISTORY ONLY</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Most Occupied Zone (Historical)</span>
+            <strong class="kpi-value accent-cyan" id="ins-dominant-zone">—</strong>
+            <span class="kpi-sub" id="ins-zone-split">Front: 0s • Back: 0s</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Avg Occupancy Duration (Historical)</span>
+            <strong class="kpi-value accent-emerald" id="ins-avg-duration">0s</strong>
+            <span class="kpi-sub" id="ins-sessions">0 sessions observed</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Predicted Busy Period (Est.)</span>
+            <strong class="kpi-value accent-violet" id="ins-busy-period">Insufficient data</strong>
+            <span class="kpi-sub">Statistical estimate from local history</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Unoccupied Lighting (Historical)</span>
+            <strong class="kpi-value" id="ins-unnecessary-time">0s</strong>
+            <span class="kpi-sub" id="ins-potential-savings">Est. Saveable: 0.0000 kWh</span>
+          </div>
+        </div>
+
+        <div class="insights-grid">
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Hourly Occupancy Trends (Historical)</h2>
+              <span class="muted">24-hour local observation</span>
+            </div>
+            <div class="bar-chart" id="chart-hourly-occupancy"></div>
+          </div>
+
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Daily &amp; Weekly Energy (Est. kWh)</h2>
+              <span class="muted" id="ins-weekly-total">7-day Est: 0.0000 kWh</span>
+            </div>
+            <div class="bar-chart" id="chart-weekly-energy"></div>
+          </div>
+        </div>
+
+        <div class="insights-grid">
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Automation Recommendations (Advisory)</h2>
+              <span class="badge">Never overrides MANUAL</span>
+            </div>
+            <div id="insights-recommendations" class="rec-list"></div>
+          </div>
+
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>AUTO vs MANUAL Energy Comparison (Est.)</h2>
+              <span class="muted">Virtual relay breakdown</span>
+            </div>
+            <div class="mode-compare" id="insights-mode-compare">
+              <div class="compare-row">
+                <span>AUTO Mode (Est.)</span>
+                <strong id="cmp-auto-kwh">0.0000 kWh (₹0.00)</strong>
+              </div>
+              <div class="compare-row">
+                <span>MANUAL Mode (Est.)</span>
+                <strong id="cmp-manual-kwh">0.0000 kWh (₹0.00)</strong>
+              </div>
+              <div class="compare-row">
+                <span>Baseline All-ON Comparison (Est.)</span>
+                <strong id="cmp-baseline-kwh">0.0000 kWh saved</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card inner-card" style="margin-top: 16px;">
+          <div class="card-header">
+            <div>
+              <h2>Computer Vision &amp; Tracking Analytics</h2>
+              <p class="hint" id="cv-disclaimer" style="margin: 2px 0 0;">
+                Measured software detections and ByteTrack statistics; not verified ground-truth human occupancy.
+              </p>
+            </div>
+            <span class="badge" id="cv-device-badge">Device: CPU</span>
+          </div>
+          <div class="kpi-grid" style="margin-bottom: 0;">
+            <div class="card kpi-card" style="background: var(--surface);">
+              <span class="kpi-label">Detected Occupancy (Cur / Max / Avg)</span>
+              <strong class="kpi-value accent-cyan" id="cv-occ-summary">0 / 0 / 0.0</strong>
+              <span class="kpi-sub" id="cv-frames-count">0 frames processed</span>
+            </div>
+            <div class="card kpi-card" style="background: var(--surface);">
+              <span class="kpi-label">Front vs Back &amp; Zone Transitions</span>
+              <strong class="kpi-value accent-violet" id="cv-zone-split">0% / 0%</strong>
+              <span class="kpi-sub" id="cv-transitions">Transitions: 0 (F→B: 0, B→F: 0)</span>
+            </div>
+            <div class="card kpi-card" style="background: var(--surface);">
+              <span class="kpi-label">Detection Confidence (Mean / Min / Max)</span>
+              <strong class="kpi-value accent-emerald" id="cv-conf-stats">0.00 / 0.00 / 0.00</strong>
+              <span class="kpi-sub">Person class (0) confirmed boxes</span>
+            </div>
+            <div class="card kpi-card" style="background: var(--surface);">
+              <span class="kpi-label">ByteTrack Stability</span>
+              <strong class="kpi-value" id="cv-stability">100.0%</strong>
+              <span class="kpi-sub" id="cv-stability-detail">Unique IDs: 0 • Coasting: 0 • Re-IDs: 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1C: SECURITY, SAFETY & ALERTS -->
+    <section class="tab-panel" id="tab-alerts">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Security, Safety &amp; System Health Alerts</h2>
+            <p class="hint" id="alerts-disclaimer" style="margin: 2px 0 0;">
+              Advisory software alerts only — no face recognition, student identity tracking, physical alarm, or emergency dispatch.
+            </p>
+          </div>
+          <div class="btn-row">
+            <span class="badge badge-warn">ADVISORY SOFTWARE ALERTS</span>
+            <button class="btn btn-sm btn-outline" id="btn-clear-resolved-alerts">Clear Resolved</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Active Alerts</span>
+            <strong class="kpi-value" id="al-active-count">0</strong>
+            <span class="kpi-sub" id="al-open-count">0 total open (active + ack)</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Critical / Warning</span>
+            <strong class="kpi-value accent-violet" id="al-sev-counts">0 Crit / 0 Warn</strong>
+            <span class="kpi-sub" id="al-overcrowd-flag">Capacity: Normal</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">System Health</span>
+            <strong class="kpi-value accent-emerald" id="al-health-overall">Healthy</strong>
+            <span class="kpi-sub" id="al-health-detail">Camera &amp; AI ready</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Relay Controller Health</span>
+            <strong class="kpi-value accent-cyan" id="al-relay-health">Simulation OK</strong>
+            <span class="kpi-sub" id="al-relay-note">VIRTUAL_RELAY_SIM (no physical hardware)</span>
+          </div>
+        </div>
+
+        <div class="alerts-split">
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Alert Timeline &amp; History</h2>
+              <span class="muted">Duplicate incidents suppressed while open</span>
+            </div>
+            <div id="alerts-timeline" class="alerts-list">
+              <p class="muted">No advisory alerts recorded.</p>
+            </div>
+          </div>
+
+          <form class="card inner-card settings-grid" id="security-form" style="grid-template-columns: 1fr;">
+            <div class="card-header" style="margin-bottom: 4px;">
+              <h2>Safety &amp; Operating Hours Rules</h2>
+              <button type="submit" class="btn btn-sm btn-primary">Save Rules</button>
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="sec-alerts-enabled" /> Enable advisory safety &amp; lighting alerts
+            </label>
+            <label>Max Classroom Occupancy (1 – 500)
+              <input type="number" id="sec-max-occ" min="1" max="500" />
+            </label>
+            <label>Overcrowding Trigger Delay (seconds)
+              <input type="number" id="sec-overcrowd-sec" step="0.5" min="0" max="300" />
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="sec-op-hours-enabled" /> Enable operating hours monitoring
+            </label>
+            <div class="btn-row">
+              <label style="flex:1;">Start Hour (0–23)
+                <input type="number" id="sec-op-start" min="0" max="23" />
+              </label>
+              <label style="flex:1;">End Hour (0–23)
+                <input type="number" id="sec-op-end" min="0" max="23" />
+              </label>
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="sec-expect-empty" /> Expect Classroom Empty (unexpected occupancy alert)
+            </label>
+            <label>Unoccupied Lights Alert Delay (seconds)
+              <input type="number" id="sec-empty-lights-sec" step="1" min="1" max="3600" />
+            </label>
+            <p id="sec-feedback" class="muted" style="margin:0;"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1D: HARDWARE DIAGNOSTICS & CONNECTION WIZARD -->
+    <section class="tab-panel" id="tab-hardware">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>ESP32 Hardware Integration &amp; Relay Diagnostics</h2>
+            <p class="hint" style="margin: 2px 0 0;">
+              Protocol SC2P/1.0 @ 115200 baud • VIRTUAL_RELAY_SIM remains default until hardware is verified
+            </p>
+          </div>
+          <span class="badge badge-warn" id="hw-mode-badge">SIMULATION MODE — NO PHYSICAL HARDWARE</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Active Driver &amp; Status</span>
+            <strong class="kpi-value accent-cyan" id="hw-driver-mode">SIMULATION</strong>
+            <span class="kpi-sub" id="hw-conn-status">Connected (VIRTUAL_RELAY_SIM)</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Port / Baud / Firmware</span>
+            <strong class="kpi-value" id="hw-port-baud">VIRTUAL_RELAY_SIM</strong>
+            <span class="kpi-sub" id="hw-firmware">FW: — • Polarity: ACTIVE_LOW</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Last Comm &amp; Sync</span>
+            <strong class="kpi-value accent-emerald" id="hw-sync-ok">Sync OK</strong>
+            <span class="kpi-sub" id="hw-last-comm">Last comm: —</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Protocol Counters</span>
+            <strong class="kpi-value" id="hw-counters">0 Ack / 0 TO</strong>
+            <span class="kpi-sub" id="hw-err-reconn">Errors: 0 • Reconnects: 0</span>
+          </div>
+        </div>
+
+        <div class="insights-grid">
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>4-Channel Relay Sync Status</h2>
+              <span class="muted" id="hw-last-cmd">Last CMD: INIT</span>
+            </div>
+            <div class="table-wrap" style="margin-top:0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Channel</th>
+                    <th>Zone / Light</th>
+                    <th>Desired</th>
+                    <th>Reported</th>
+                    <th>Switches</th>
+                  </tr>
+                </thead>
+                <tbody id="hw-channels-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="sim-fault-bar" id="hw-fault-bar" style="margin-top: 14px;">
+              <h3 style="margin:0 0 8px;font-size:0.86rem;color:var(--muted);">Software Protocol Fault Simulator (VIRTUAL_RELAY_SIM)</h3>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-success" data-fault="normal">Normal</button>
+                <button class="btn btn-sm btn-outline" data-fault="disconnect">Simulate Disconnect</button>
+                <button class="btn btn-sm btn-outline" data-fault="timeout">Simulate Timeout</button>
+                <button class="btn btn-sm btn-outline" data-fault="invalid_response">Invalid Response</button>
+                <button class="btn btn-sm btn-outline" data-fault="ack_failure">Ack Failure</button>
+                <button class="btn btn-sm btn-outline" data-fault="restart">Simulate Restart</button>
+                <button class="btn btn-sm btn-primary" data-fault="reconnect">Test Reconnect</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card inner-card">
+            <div class="card-header">
+              <h2>Safe ESP32 Connection Wizard</h2>
+              <button class="btn btn-sm btn-outline" id="wiz-scan-ports">Scan COM Ports</button>
+            </div>
+            <p class="hint">
+              Handshake sends read-only <code>HELLO</code> &amp; <code>STATUS</code> only — never energizes relay outputs during probing.
+            </p>
+            <div class="settings-grid" style="grid-template-columns: 1fr; gap: 10px;">
+              <label>Connection Type
+                <select id="wiz-conn-mode">
+                  <option value="esp32_wifi">ESP32 Wireless Wi-Fi (USB for power only)</option>
+                  <option value="esp32_serial">ESP32 USB Serial (COM Port)</option>
+                  <option value="simulation">VIRTUAL_RELAY_SIM (Software Simulator)</option>
+                </select>
+              </label>
+              <div id="wiz-wifi-row" class="btn-row">
+                <label style="flex:2;">ESP32 Wi-Fi Host / IP
+                  <input type="text" id="wiz-wifi-host" value="smartclassroom.local" placeholder="smartclassroom.local or 192.168.1.x" />
+                </label>
+                <label style="flex:1;">HTTP Port
+                  <input type="number" id="wiz-wifi-port" value="80" min="1" max="65535" />
+                </label>
+              </div>
+              <div id="wiz-serial-row" class="hidden" style="display:none;gap:10px;flex-direction:column;">
+                <label>Serial Port
+                  <div class="btn-row">
+                    <select id="wiz-port-select" style="flex:1;"></select>
+                    <input type="text" id="wiz-port-custom" placeholder="COM5 or VIRTUAL_RELAY_SIM" style="flex:1;" />
+                  </div>
+                </label>
+              </div>
+              <div class="btn-row">
+                <label style="flex:1;" id="wiz-baud-wrap">Baud Rate
+                  <input type="number" id="wiz-baud" value="115200" />
+                </label>
+                <label style="flex:1;">Expected Polarity
+                  <select id="wiz-polarity">
+                    <option value="ACTIVE_LOW">ACTIVE_LOW (Common Optocoupler)</option>
+                    <option value="ACTIVE_HIGH">ACTIVE_HIGH</option>
+                  </select>
+                </label>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="wiz-confirm-wiring" />
+                I confirm GPIO pins and relay polarity were physically verified before energizing loads.
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-primary" id="wiz-probe-btn">1. Test Safe Handshake</button>
+                <button class="btn btn-sm btn-success" id="wiz-activate-btn" disabled>2. Activate ESP32 Mode</button>
+                <button class="btn btn-sm btn-outline" id="wiz-sim-btn">Use VIRTUAL_RELAY_SIM</button>
+              </div>
+              <div class="transcript-box" id="wiz-result-box" style="padding:10px;font-size:0.82rem;">
+                Wizard idle. Select a port and click "Test Safe Handshake".
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card inner-card" style="margin-top: 16px;">
+          <div class="card-header">
+            <h2>Hardware &amp; Protocol Diagnostic Logs</h2>
+            <span class="muted">Latest SC2P/1.0 events</span>
+          </div>
+          <div class="events-list" id="hw-logs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ZONE CALIBRATION (4 Independent Quadrants) -->
+    <section class="tab-panel" id="tab-calibration">
+      <div class="card">
+        <div class="card-header">
+          <h2>Interactive 2×2 Polygon Zone Calibration</h2>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-outline" id="cal-select-front_left">Front Left (F1)</button>
+            <button class="btn btn-sm btn-outline" id="cal-select-front_right">Front Right (F2)</button>
+            <button class="btn btn-sm btn-outline" id="cal-select-back_left">Back Left (B1)</button>
+            <button class="btn btn-sm btn-outline" id="cal-select-back_right">Back Right (B2)</button>
+            <button class="btn btn-sm btn-outline" id="cal-undo-point">Undo Point</button>
+            <button class="btn btn-sm btn-outline" id="cal-clear-active">Clear Active</button>
+            <button class="btn btn-sm btn-outline" id="cal-refresh-frame">Refresh Frame</button>
+            <button class="btn btn-sm btn-success" id="cal-save">Save Calibration</button>
+            <button class="btn btn-sm btn-danger" id="cal-reset">Reset Defaults</button>
+          </div>
+        </div>
+        <p class="hint">
+          Use the <strong>Quick 2×2 Split</strong> sliders to move the Front/Back and Left/Right lines over your classroom feed, or drag individual polygon handles below.
+        </p>
+        <div class="btn-row" style="margin-bottom:10px;align-items:center;flex-wrap:wrap;gap:12px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;">
+            Front / Back Split: <strong id="cal-split-y-val">50%</strong>
+            <input type="range" id="cal-split-y" min="20" max="85" value="50" style="width:140px;" />
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;">
+            Left / Right Split: <strong id="cal-split-x-val">50%</strong>
+            <input type="range" id="cal-split-x" min="20" max="80" value="50" style="width:140px;" />
+          </label>
+          <button class="btn btn-sm btn-primary" id="cal-apply-split">Apply &amp; Save 2×2 Split</button>
+        </div>
+        <div class="calibration-stage">
+          <canvas id="calibration-canvas" width="640" height="480"></canvas>
+        </div>
+        <div class="cal-status-bar">
+          <span id="cal-active-label">Editing: FRONT LEFT zone</span>
+          <span id="cal-feedback" class="muted">Ready</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ENERGY ANALYTICS (Phase 8) -->
+    <section class="tab-panel" id="tab-analytics">
+      <div class="card">
+        <div class="card-header">
+          <h2>Estimated Energy Consumption &amp; Cost</h2>
+          <span class="badge badge-warn">ESTIMATED — NO PHYSICAL POWER METER CONNECTED</span>
+        </div>
+        <p class="hint" id="energy-disclaimer">
+          All kWh, wattage, and cost metrics are software estimates calculated from virtual relay ON durations.
+        </p>
+        <div class="kpi-grid">
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Estimated Active Load</span>
+            <strong class="kpi-value" id="energy-active-watts">0 W</strong>
+            <span class="kpi-sub">Based on configured bulb wattage</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Today's Estimated Usage</span>
+            <strong class="kpi-value accent-cyan" id="energy-daily-kwh">0.0000 kWh</strong>
+            <span class="kpi-sub" id="energy-daily-cost">Est. Cost: ₹0.00</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">7-Day Weekly Estimated Usage</span>
+            <strong class="kpi-value accent-cyan" id="energy-weekly-kwh">0.0000 kWh</strong>
+            <span class="kpi-sub" id="energy-weekly-cost">Est. Cost: ₹0.00</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Total Estimated Usage</span>
+            <strong class="kpi-value accent-emerald" id="energy-total-kwh">0.0000 kWh</strong>
+            <span class="kpi-sub" id="energy-total-cost">Est. Cost: ₹0.00</span>
+          </div>
+          <div class="card kpi-card inner-kpi">
+            <span class="kpi-label">Estimated Savings vs All-ON</span>
+            <strong class="kpi-value accent-violet" id="energy-savings-pct">0.0%</strong>
+            <span class="kpi-sub" id="energy-savings-kwh">Est. Saved: 0.0000 kWh</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Light</th>
+                <th>Status</th>
+                <th>Today ON Duration (Est.)</th>
+                <th>Total ON Duration (Est.)</th>
+                <th>Total Energy (Est. kWh)</th>
+                <th>Total Cost (Est.)</th>
+              </tr>
+            </thead>
+            <tbody id="energy-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section class="tab-panel" id="tab-settings">
+      <form class="card settings-form" id="settings-form">
+        <div class="card-header">
+          <h2>Camera, AI, Automation &amp; Hardware Settings</h2>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+        <div class="settings-grid">
+          <fieldset>
+            <legend>IP Webcam &amp; Camera Source</legend>
+            <label>Source Mode
+              <select id="cfg-source-mode">
+                <option value="ip_webcam">Android IP Webcam</option>
+                <option value="custom_url">Custom Stream URL</option>
+                <option value="local">Local Webcam</option>
+                <option value="scenario">Hardware-Free Test Scenario (Walkthrough)</option>
+                <option value="video_file">Recorded Video File (Simulation)</option>
+                <option value="demo">Demo / Empty Stream</option>
+              </select>
+            </label>
+            <label>Recorded Video Path (when mode = Recorded Video File)
+              <input type="text" id="cfg-video-path" placeholder="C:\path\to\classroom.mp4" />
+            </label>
+            <label>IP Webcam Host / IP
+              <input type="text" id="cfg-ip-host" placeholder="10.127.221.128" />
+            </label>
+            <label>IP Webcam Port
+              <input type="number" id="cfg-ip-port" min="1" max="65535" />
+            </label>
+            <label>Custom Stream URL (when mode = Custom URL)
+              <input type="text" id="cfg-custom-url" placeholder="http://192.168.1.50:8080/video" />
+            </label>
+            <div class="btn-row">
+              <label style="flex:1;">Frame Width (160–1920)
+                <input type="number" id="cfg-frame-width" min="160" max="1920" />
+              </label>
+              <label style="flex:1;">Frame Height (120–1080)
+                <input type="number" id="cfg-frame-height" min="120" max="1080" />
+              </label>
+            </div>
+            <div class="btn-row">
+              <label style="flex:1;">Target FPS (0 = unthrottled)
+                <input type="number" id="cfg-target-fps" min="0" max="120" />
+              </label>
+              <label style="flex:1;">Max Frame Age (ms)
+                <input type="number" id="cfg-max-age-ms" min="50" max="5000" />
+              </label>
+            </div>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="cfg-flip" /> Flip camera horizontally
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>YOLOv8 + ByteTrack</legend>
+            <label>Confidence Threshold (0.05 – 0.95)
+              <input type="number" id="cfg-conf" step="0.01" min="0.05" max="0.95" />
+            </label>
+            <label>IoU Threshold (0.10 – 0.95)
+              <input type="number" id="cfg-iou" step="0.01" min="0.1" max="0.95" />
+            </label>
+            <label>Confirm Frames
+              <input type="number" id="cfg-confirm" min="1" max="30" />
+            </label>
+            <label>Grace Missed Frames
+              <input type="number" id="cfg-missed" min="0" max="60" />
+            </label>
+            <label>Duplicate Box IoU (0.10 – 0.95)
+              <input type="number" id="cfg-dup-iou" step="0.05" min="0.1" max="0.95" />
+            </label>
+            <label>Box EMA Smoothing (0.0 – 0.95)
+              <input type="number" id="cfg-box-smooth" step="0.05" min="0" max="0.95" />
+            </label>
+            <label>Max Detections per Frame (10 – 300)
+              <input type="number" id="cfg-max-det" min="10" max="300" />
+            </label>
+            <label>YOLO Input Size (lower = faster FPS)
+              <select id="cfg-imgsz">
+                <option value="320">320 (Fastest)</option>
+                <option value="384">384 (Low Latency + Accurate)</option>
+                <option value="416">416 (Balanced)</option>
+                <option value="640">640 (Highest Detail, Slower)</option>
+              </select>
+            </label>
+            <label>Zone Boundary Tolerance (0.0 – 0.20)
+              <input type="number" id="cfg-zone-tol" step="0.005" min="0" max="0.2" />
+            </label>
+            <label>Zone Confirm Frames (1 – 10)
+              <input type="number" id="cfg-zone-confirm" min="1" max="10" />
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="cfg-show-overlays" /> Show tracking &amp; zone overlays on live feed
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="cfg-low-light" /> Low-Light Auto Boost (CLAHE + Gamma)
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="cfg-midas" /> Enable optional MiDaS depth diagnostics (slower on CPU)
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Automation &amp; Energy Tariff</legend>
+            <label>ON Delay (seconds)
+              <input type="number" id="cfg-on-delay" step="0.1" min="0" max="60" />
+            </label>
+            <label>OFF Delay (seconds)
+              <input type="number" id="cfg-off-delay" step="0.5" min="0" max="300" />
+            </label>
+            <label>Occupancy Confirm Samples (1 – 20)
+              <input type="number" id="cfg-confirm-samples" min="1" max="20" />
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="cfg-predictive" /> Enable Predictive Automation Insights
+            </label>
+            <label>Estimated Bulb Wattage (W per bulb)
+              <input type="number" id="cfg-watts" step="1" min="1" max="1000" />
+            </label>
+            <label>Electricity Tariff (per kWh)
+              <input type="number" id="cfg-tariff" step="0.1" min="0" max="200" />
+            </label>
+            <label>Baseline Bulbs Count (1 – 4)
+              <input type="number" id="cfg-baseline-bulbs" min="1" max="4" />
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Relay Hardware Mode</legend>
+            <label>Driver Mode
+              <select id="cfg-hw-mode">
+                <option value="simulation">Virtual Relay Simulation (Default)</option>
+                <option value="esp32_wifi">ESP32 Wireless Wi-Fi (Port 80)</option>
+                <option value="esp32_serial">ESP32 USB Serial (115200 baud)</option>
+              </select>
+            </label>
+            <label>ESP32 Wi-Fi Host / IP (when Wi-Fi mode active)
+              <input type="text" id="cfg-wifi-host" placeholder="smartclassroom.local" />
+            </label>
+            <label>ESP32 Wi-Fi Port
+              <input type="number" id="cfg-wifi-port" min="1" max="65535" />
+            </label>
+            <label>Serial Port (when USB Serial mode active)
+              <input type="text" id="cfg-serial-port" placeholder="COM5" />
+            </label>
+          </fieldset>
+        </div>
+        <p id="settings-feedback" class="muted"></p>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/calibration.js') }}"></script>
+</body>
+</html>

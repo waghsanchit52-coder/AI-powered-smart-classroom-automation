@@ -1,0 +1,79 @@
+{
+  "environment": {
+    "timestamp": "2026-12-08T02:44:52+05:30",
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_cores_physical": 8,
+    "cpu_cores_logical": 12,
+    "system_ram_gb": 15.64,
+    "python_version": "3.14.3",
+    "torch_version": "2.15.0+cpu",
+    "cuda_available": false,
+    "device_used": "cpu",
+    "ultralytics_version": "8.4.230",
+    "opencv_version": "5.0.0"
+  },
+  "sample_image": "C:\\Users\\waghs\\Downloads\\AE CP\\.venv\\Lib\\site-packages\\ultralytics\\assets\\bus.jpg",
+  "frame_resolution": "640x480",
+  "yolo": {
+    "model": "yolov8n.pt",
+    "runs": 30,
+    "warmup": 5,
+    "memory_rss_mb": {
+      "before_load": 227.92,
+      "after_yolo_load": 246.69,
+      "after_baseline": 404.92,
+      "after_upgraded_bytetrack": 442.96
+    },
+    "baseline_v1": {
+      "mean_ms": 51.42,
+      "min_ms": 42.1,
+      "max_ms": 94.36,
+      "p95_ms": 66.01,
+      "fps": 19.45,
+      "persons_detected_on_sample": 4,
+      "config": {
+        "classes": "all (post-filtered)",
+        "conf": 0.6,
+        "iou": 0.5,
+        "tracker": null
+      }
+    },
+    "upgraded_v2_bytetrack": {
+      "mean_ms": 46.28,
+      "min_ms": 39.31,
+      "max_ms": 71.17,
+      "p95_ms": 59.04,
+      "fps": 21.61,
+      "persons_detected_on_sample": 4,
+      "track_ids_on_sample": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "config": {
+        "classes": [
+          0
+        ],
+        "conf": 0.38,
+        "iou": 0.45,
+        "tracker": "bytetrack.yaml"
+      }
+    }
+  },
+  "midas": {
+    "skipped": false,
+    "runs": 10,
+    "warmup": 2,
+    "mean_ms": 91.21,
+    "min_ms": 73.99,
+    "max_ms": 113.75,
+    "p95_ms": 112.53,
+    "fps": 10.96,
+    "memory_rss_mb": {
+      "before": 442.96,
+      "after": 531.48
+    }
+  }
+}

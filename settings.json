@@ -1,0 +1,67 @@
+{
+  "camera": {
+    "source_mode": "ip_webcam",
+    "ip_host": "10.136.76.128",
+    "ip_port": 8080,
+    "custom_url": "",
+    "video_path": "",
+    "local_index": 0,
+    "flip_horizontal": false,
+    "frame_width": 640,
+    "frame_height": 480,
+    "target_fps": 30,
+    "max_frame_age_ms": 500,
+    "reconnect_interval_sec": 2.0,
+    "allow_demo_fallback": true
+  },
+  "detection": {
+    "model_path": "yolov8n.pt",
+    "conf_threshold": 0.3,
+    "iou_threshold": 0.45,
+    "duplicate_iou_threshold": 0.65,
+    "imgsz": 384,
+    "max_det": 100,
+    "confirm_frames": 1,
+    "max_missed_frames": 4,
+    "box_smoothing": 0.45,
+    "zone_boundary_tolerance": 0.03,
+    "zone_confirm_frames": 1,
+    "show_overlays": true,
+    "low_light_enhancement": true,
+    "enable_midas_depth": false,
+    "midas_frame_skip": 5
+  },
+  "automation": {
+    "mode": "MANUAL",
+    "on_delay_sec": 0.0,
+    "off_delay_sec": 0.0,
+    "occupancy_confirm_samples": 1,
+    "predictive_enabled": true,
+    "quadrant_control": true
+  },
+  "hardware": {
+    "mode": "esp32_wifi",
+    "serial_port": "COM5",
+    "baud_rate": 115200,
+    "wifi_host": "10.136.76.205",
+    "wifi_port": 80,
+    "polarity": "ACTIVE_LOW"
+  },
+  "energy": {
+    "bulb_watts": 18.0,
+    "rate_per_kwh": 8.0,
+    "currency_symbol": "\u20b9",
+    "baseline_lights_count": 4
+  },
+  "security": {
+    "alerts_enabled": true,
+    "max_occupancy": 30,
+    "overcrowding_duration_sec": 5.0,
+    "operating_hours_enabled": true,
+    "operating_start_hour": 8,
+    "operating_end_hour": 18,
+    "expect_empty_mode": false,
+    "empty_lights_alert_sec": 15.0,
+    "manual_unusual_sec": 30.0
+  }
+}
